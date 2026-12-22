@@ -177,9 +177,25 @@ const range = (a, b, fps) => {
 // Find the swing in the sparse pass: when the hands peak in speed, and how
 // long the hands took to come down. A slow-mo clip stretches time 2-8x, so the
 // window we keep has to stretch with it or the backswing gets cut off.
-export function findSwing(frames) {
+export function findSwing(all) {
+  // Once the golfer walks half out of the picture the tracker makes up the
+  // rest, arms included. Only judge frames with the legs in shot, unless the
+  // whole clip is framed that way.
+  const whole = (p) => [23, 24, 25, 26, 27, 28].every(j => p[j].y < 1.01 && p[j].y > 0);
+  const tracked = all.filter(f => f.p).length, inShot = all.filter(f => f.p && whole(f.p)).length;
+  const frames = inShot > tracked * 0.4 ? all.map(f => f.p && !whole(f.p) ? { ...f, p: null } : f) : all;
   const H = frames.map(f => f.p ? { x: (f.p[15].x + f.p[16].x) / 2, y: (f.p[15].y + f.p[16].y) / 2 } : null);
-  const sp = H.map((h, i) => (i && h && H[i - 1]) ? Math.hypot(h.x - H[i - 1].x, h.y - H[i - 1].y) / (frames[i].t - frames[i - 1].t) : 0);
+  // Speed is measured from the hips and in body lengths, so walking toward the
+  // camera after the shot, or a moving camera, doesn't look like a swing.
+  const mid = (p, a, b) => ({ x: (p[a].x + p[b].x) / 2, y: (p[a].y + p[b].y) / 2 });
+  const hip = frames.map(f => f.p ? mid(f.p, 23, 24) : null);
+  const size = frames.map((f, i) => { if (!f.p) return null; const s = mid(f.p, 11, 12); return Math.hypot(s.x - hip[i].x, s.y - hip[i].y); });
+  const sizes = size.filter(Boolean).sort((a, b) => a - b), usual = sizes[sizes.length >> 1] || 0.2;
+  const sp = H.map((h, i) => {
+    const g = H[i - 1]; if (!i || !h || !g) return 0;
+    const d = Math.hypot((h.x - hip[i].x) - (g.x - hip[i - 1].x), (h.y - hip[i].y) - (g.y - hip[i - 1].y));
+    return d / Math.max(usual * 0.6, (size[i] + size[i - 1]) / 2) / (frames[i].t - frames[i - 1].t);
+  });
   // median of 3 ignores one-frame glitches
   const med = sp.map((_, i) => [sp[i - 1] ?? 0, sp[i], sp[i + 1] ?? 0].sort((a, b) => a - b)[1]);
   const best = Math.max(...med);
@@ -192,7 +208,7 @@ export function findSwing(frames) {
   for (let i = pi; i >= 0; i--) {
     if (!H[i]) continue;
     if (H[i].y < (H[ti]?.y ?? Infinity)) { ti = i; low = i; }
-    else if (H[i].y > H[ti].y + 0.06 && low - i > 1) break;
+    else if (H[i].y > H[ti].y + 0.3 * (size[pi] || usual) && low - i > 1) break;
   }
   const down = Math.max(0.2, frames[pi].t - frames[ti].t);
   return { t: frames[pi].t, stretch: Math.max(1, Math.min(8, down / 0.35)) };
@@ -215,17 +231,19 @@ export async function extractPose(video, onProgress, from = 0) {
   const longClip = duration > (BEFORE_PEAK + AFTER_PEAK) * 1.15;
   const scoutFps = Math.min(longClip ? 12 : 6, SCOUT_FRAMES / duration);
   const scout = await track(video, lm, range(from, end, scoutFps), (i, n) => onProgress && onProgress(0.3 * i / n));
-  const box = golferBox(scout, aspect);
   if (longClip) {
     // Bail out early rather than dense-tracking a clip with nobody in it.
     if (seen(scout) < 0.2) throw noSwingError(NO_GOLFER);
     const sw = findSwing(scout);
     if (sw) win = [Math.max(from, sw.t - BEFORE_PEAK * sw.stretch), Math.min(end, sw.t + AFTER_PEAK * sw.stretch)];
   }
+  // Frame the golfer as they are during the swing, not walking off after it.
+  const near = scout.filter(f => f.t >= win[0] - 0.2 && f.t <= win[1] + 0.2);
+  const box = golferBox(near, aspect) || (near.length < 4 ? golferBox(scout, aspect) : null);
   const fps = Math.min(denseFps, SWING_FRAMES / Math.max(0.5, win[1] - win[0]));
   const frames = await track(video, lm, range(win[0], win[1], fps), (i, n) => onProgress && onProgress(0.3 + 0.7 * i / n), box);
   if (seen(frames) < 0.25) throw noSwingError(NO_GOLFER);
-  return { frames, aspect, duration, window: win, fps: Math.round(fps), videoFps: vfps, truncated: video.duration > end + 0.1 };
+  return { frames, aspect, duration, window: win, scout, fps: Math.round(fps), videoFps: vfps, truncated: video.duration > end + 0.1 };
 }
 
 /* ---------------- sound of impact ---------------- */

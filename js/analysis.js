@@ -8,6 +8,8 @@
 // proportions (shoulder width ≈ 16in, hip-to-shoulder ≈ 19in). Good enough
 // for coaching ranges; not a launch monitor.
 
+import { traceHands, applyHands } from './hands.js';
+
 export const LM = {
   nose: 0, ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16,
   lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28
@@ -183,6 +185,8 @@ export function cleanFrames(all) {
     if (q.f) o.f = 1;
     return o;
   }) }));
+  // Wrists as first read, for tracing the hand path.
+  res.wrists = frames.map((_, i) => ({ l: ok[i][15] ? P[i][15] : null, r: ok[i][16] ? P[i][16] : null }));
   res.quality = {
     pct: Math.round(100 * (1 - filledKey / (N * KEY_PTS.length))),
     fps: Math.round(1 / Math.max(1e-3, dt))
@@ -348,6 +352,29 @@ export function detectPhases(frames, { sounds = [], slow = null, skip = [] } = {
   return ph;
 }
 
+// Find the swing, trace one smooth hand path through it (hands.js), then find
+// the swing again from the cleaned-up hands. Returns the phases.
+export function steadyHands(frames, { sounds = [], traced = false } = {}) {
+  if (traced) return detectPhases(frames, { sounds });
+  const N = frames.length, wrists = frames.wrists || frames.map(f => ({ l: f.p[15].f ? null : f.p[15], r: f.p[16].f ? null : f.p[16] }));
+  const torso = median(frames.map(f => dist(hipC(f.p), shC(f.p)))) || 0.2;
+  const fps = (N - 1) / Math.max(0.1, frames[N - 1].t - frames[0].t);
+  let ph = null, err = null;
+  try { ph = detectPhases(frames, { sounds }); } catch (e) { err = e; }
+  const orig = frames.map(f => f.p);
+  for (let round = 0; round < 2; round++) {
+    const guess = ph || { address: 0, top: Math.round(N * 0.5), impact: Math.round(N * 0.6), finish: N - 1, slow: 1 };
+    const tr = traceHands(wrists, { torso, fps, ph: guess });
+    if (!tr) break;
+    frames.forEach((f, i) => { f.p = orig[i].slice(); });
+    // After the finish a hand often comes off the club, so leave that alone.
+    applyHands(frames, wrists, tr, { torso, from: 0, to: ph ? Math.min(N - 1, ph.finish + 1) : N - 1 });
+    try { ph = detectPhases(frames, { sounds }); err = null; } catch (e) { if (!ph) { err = e; break; } frames.forEach((f, i) => { f.p = orig[i]; }); break; }
+  }
+  if (!ph) throw err;
+  return ph;
+}
+
 /* ---------------- body turn (3D) ---------------- */
 
 // Shoulder and hip turn over time, in degrees away from address, positive in
@@ -479,11 +506,11 @@ export function estimateBall(p0) {
 
 /* ---------------- main ---------------- */
 
-export function analyzeSwing(rawFrames, { view, hand = 'right', ball = null, cleaned = false, sounds = [] }) {
+export function analyzeSwing(rawFrames, { view, hand = 'right', ball = null, cleaned = false, traced = true, sounds = [] }) {
   // `cleaned`: frames already went through cleanFrames (re-analysis after the
   // ball is tapped), so don't smooth them a second time.
   const frames = cleaned ? rawFrames : cleanFrames(rawFrames);
-  const ph = detectPhases(frames, { sounds });
+  const ph = steadyHands(frames, { sounds, traced: cleaned && traced });
   const fps = (frames.length - 1) / Math.max(0.1, frames[frames.length - 1].t - frames[0].t);
   const realFps = fps * ph.slow;
   // How sure are we of a reading? Share of the points it uses that were really

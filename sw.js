@@ -3,7 +3,7 @@ const CACHE_NAME = 'pureline-__BUILD__';
 const ASSETS = [
   './', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png',
   './css/greenkeeper.css', './css/app.css',
-  './js/app.js', './js/store.js', './js/drills.js', './js/analysis.js', './js/pose.js',
+  './js/app.js', './js/store.js', './js/drills.js', './js/analysis.js', './js/hands.js', './js/pose.js',
   './js/overlay.js', './js/demo.js', './js/coach.js', './js/plan.js', './js/greenkeeper.js', './js/drillart.js',
   './js/body.js', './js/fitness.js', './js/fitness-data.js'
 ];

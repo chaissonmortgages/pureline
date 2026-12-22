@@ -1,7 +1,7 @@
 // node --test swing-app/test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSwing } from '../js/analysis.js';
+import { analyzeSwing, hands } from '../js/analysis.js';
 import { findSwing, clicks } from '../js/pose.js';
 import { readFileSync } from 'node:fs';
 import { film } from './golfer.mjs';
@@ -154,4 +154,46 @@ test('a clip with another shot before and after the swing reads only the swing',
   near(at('impact'), 44.7, 0.4, 'impact');
   assert.ok(at('finish') < 51.4, 'finish is not read from the next shot');
   assert.ok(A.score >= 85, `score ${A.score}: ${A.faults.map(f => f.key + f.sev)}`);
+});
+
+// The same real swing blurred to normal speed (a phone at 30 and 60 fps), then
+// tracked again. Wrist readings are then broken on purpose.
+const blurred = (name) => {
+  const d = JSON.parse(readFileSync(new URL(`./real/blur-${name}.json`, import.meta.url)));
+  return d.f.map(([t, p, r]) => {
+    const out = Array.from({ length: 33 }, () => ({ x: 0, y: 0, v: 0 }));
+    d.ids.forEach((j, i) => { out[j] = { x: p[i * 3], y: p[i * 3 + 1], v: p[i * 3 + 2] }; });
+    return { t, p: out, r };
+  });
+};
+const TORSO = 0.15;
+const breaks = {
+  'one wrist jumps to the hip for 0.4 s': [0.4, (p) => { p[15] = { x: p[23].x, y: p[23].y + 0.03, v: 0.8 }; }],
+  'one wrist flies around for 0.3 s': [0.3, (p, i) => { p[16] = { x: p[11].x + [0.05, -0.06, 0.09, -0.07][i % 4], y: p[11].y + [0.1, -0.1, 0.02][i % 3], v: 0.6 }; }],
+  'both hands unreadable for 0.2 s': [0.2, (p) => { [13, 14, 15, 16].forEach(j => { p[j] = { ...p[j], v: 0.05 }; }); }]
+};
+for (const [what, [dur, spoil]] of Object.entries(breaks)) test(`hand path stays true and smooth when ${what}`, () => {
+  for (const name of ['face30', 'face60', 'dtl30', 'dtl60']) {
+    const view = name.slice(0, -2), ref = analyzeSwing(blurred(name), { view }), T = (k) => ref.frames[ref.phases[k]].t;
+    const truth = new Map(ref.frames.map(f => [f.t, hands(f.p)]));
+    for (const [where, c] of [['backswing', (T('address') + T('top')) / 2], ['top', T('top')]]) {
+      const F = blurred(name);
+      F.forEach((f, i) => { if (Math.abs(f.t - c) <= dur / 2) spoil(f.p, i); });
+      const A = analyzeSwing(F, { view });
+      const off = A.frames.filter(f => f.t >= T('address') && f.t <= T('finish')).map(f => Math.hypot(hands(f.p).x - truth.get(f.t).x, hands(f.p).y - truth.get(f.t).y) / TORSO);
+      assert.ok(Math.max(...off) < 0.65, `${name} ${where}: path is off by ${Math.max(...off).toFixed(2)} torso lengths`);
+      near(A.frames[A.phases.top].t, T('top'), 0.12, `${name} ${where} top`);
+    }
+  }
+});
+
+test('walking up to the camera after the shot is not mistaken for the swing', () => {
+  const f = film({ view: 'dtl' }), scout = f.frames.filter((_, i) => i % 5 === 0).map(q => ({ ...q }));
+  // The golfer grows as they walk in, legs leave the picture, hands flail.
+  const last = scout[scout.length - 1];
+  for (let i = 1; i <= 30; i++) {
+    const k = 1 + i * 0.06, wave = (i % 4 < 2 ? 1 : -1) * 0.12 * k;
+    scout.push({ t: last.t + i / 12, p: last.p.map((q, j) => ({ ...q, x: 0.3 + (q.x - 0.3) * k, y: 0.5 + (q.y - 0.5) * k + (j === 15 || j === 16 ? wave : 0) })) });
+  }
+  near(findSwing(scout).t, f.truth.impact, 0.5, 'swing');
 });

@@ -126,20 +126,26 @@ export function drawOverlay(ctx, W, H, aspect, A, t, opts) {
   }
 
   // ---------- hand path ----------
-  // Drawn as a smooth curve through the tracked hand positions (midpoint
-  // quadratic spline), up to the current moment.
+  // Drawn as a smooth curve through the traced hand positions, up to the
+  // current moment. Dotted where the hands couldn't be read and are estimated.
   if (opts.path) {
     const endT = Math.min(t, frames[phases.finish].t);
+    const guessed = (i) => !!(frames[i].p[LM.lw].f && frames[i].p[LM.rw].f);
     const seg = (from, to, color) => {
-      const pts = [];
-      for (let i = from; i <= to && i < frames.length; i++) { if (frames[i].t > endT) break; pts.push(P(hands(frames[i].p))); }
-      if (frames[to] && frames[to].t > endT && endT > frames[from].t) pts.push(P(hands(p)));
+      const pts = [], est = [];
+      for (let i = from; i <= to && i < frames.length; i++) { if (frames[i].t > endT) break; pts.push(P(hands(frames[i].p))); est.push(guessed(i)); }
+      if (frames[to] && frames[to].t > endT && endT > frames[from].t) { pts.push(P(hands(p))); est.push(est[est.length - 1]); }
       if (pts.length < 2) return;
       ctx.strokeStyle = color;
-      ctx.beginPath(); ctx.moveTo(...pts[0]);
+      // Ignore one-frame flickers so the dotted parts read as clean stretches.
+      for (let i = 1; i < est.length - 1; i++) if (est[i - 1] === est[i + 1]) est[i] = est[i - 1];
+      let at = pts[0], dotted = est[0];
+      const start = () => { ctx.setLineDash(dotted ? [2, 7] : []); ctx.beginPath(); ctx.moveTo(...at); };
+      start();
       for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        if (est[i] !== dotted) { ctx.stroke(); dotted = est[i]; start(); }
+        at = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], ...at);
       }
       ctx.lineTo(...pts[pts.length - 1]);
       ctx.stroke();

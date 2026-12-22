@@ -7,7 +7,7 @@ import { analyzeSwing, rankFaults, CATEGORIES as AREAS, MIN_CONF } from './analy
 import { loadPose, loadVideo, extractPose, impactSounds, MAX_SECONDS } from './pose.js';
 import { drawOverlay, phaseAt, nearestPhase, poseAt } from './overlay.js';
 import { makeDemoSwing, drawStage } from './demo.js';
-import { getCoaching, coachStatus } from './coach.js';
+import { getCoaching, coachStatus, localCoach } from './coach.js';
 import { buildPlan, planIsCurrent, blockTitle, DAY_META } from './plan.js';
 import { drillArt, hasArt } from './drillart.js';
 import { Fitness } from './fitness.js';
@@ -513,7 +513,7 @@ async function runAnalysis({ file, demo, view }) {
 
     const rec = {
       id: String(Date.now()), date: new Date().toISOString(), day: dateKey(), view, demo: !!demo,
-      v: 2, score: A.score, cats: A.cats, metrics: A.metrics, faults: A.faults, sounds, report, aspect, quality: A.quality,
+      v: 3, score: A.score, cats: A.cats, metrics: A.metrics, faults: A.faults, sounds, report, aspect, quality: A.quality,
       frames: packFrames(A.frames), thumb: await makeThumb(A, aspect, demo ? null : video)
     };
     addSwing(rec);
@@ -648,7 +648,14 @@ const Review = {
     this.rec = rec;
     this.aspect = rec.aspect;
     try {
-      this.A = A || (rec.frames ? analyzeSwing(unpackFrames(rec.frames), { view: rec.view, hand: S.profile.hand, ball: rec.ball, cleaned: true, sounds: rec.sounds || [] }) : null);
+      this.A = A || (rec.frames ? analyzeSwing(unpackFrames(rec.frames), { view: rec.view, hand: S.profile.hand, ball: rec.ball, cleaned: true, traced: rec.v >= 3, sounds: rec.sounds || [] }) : null);
+      // Saved before the hand path was traced: fix it once and keep the result.
+      if (this.A && !A && !(rec.v >= 3)) {
+        const N = this.A;
+        Object.assign(rec, { v: 3, score: N.score, cats: N.cats, metrics: N.metrics, faults: N.faults, frames: packFrames(N.frames) });
+        if (rec.report?.source !== 'ai') rec.report = { ...localCoach(N, S.profile, { screen: S.screen }), source: 'local' };
+        save();
+      }
     } catch (e) { this.A = null; }
     this.mode = videoURL ? 'video' : 'stage';
     this.seeking = false; this.seekTarget = null; this.dragging = false;
@@ -899,8 +906,8 @@ function renderReviewBody() {
   const { rec } = Review;
   const r = rec.report;
   const legend = rec.view === 'dtl'
-    ? `<span><i style="background:#c8ff5c"></i>Shaft plane</span><span><i style="background:#ffce54"></i>Shoulder plane</span><span><i style="background:#5cc8ff"></i>Spine / hip line</span><span><i style="background:#fff"></i>Backswing</span><span><i style="background:#ff5c6c"></i>Downswing</span>`
-    : `<span><i style="background:#5cc8ff"></i>Sway lines</span><span><i style="background:#ffce54"></i>Head zone / shoulders</span><span><i style="background:#b18bff"></i>Hips</span><span><i style="background:#fff"></i>Backswing</span><span><i style="background:#ff5c6c"></i>Downswing</span>`;
+    ? `<span><i style="background:#c8ff5c"></i>Shaft plane</span><span><i style="background:#ffce54"></i>Shoulder plane</span><span><i style="background:#5cc8ff"></i>Spine / hip line</span><span><i style="background:#fff"></i>Backswing</span><span><i style="background:#ff5c6c"></i>Downswing</span><span><i class="est"></i>Dotted: estimated</span>`
+    : `<span><i style="background:#5cc8ff"></i>Sway lines</span><span><i style="background:#ffce54"></i>Head zone / shoulders</span><span><i style="background:#b18bff"></i>Hips</span><span><i style="background:#fff"></i>Backswing</span><span><i style="background:#ff5c6c"></i>Downswing</span><span><i class="est"></i>Dotted: estimated</span>`;
   const drills = (r.drillIds || []).map(drillById).filter(Boolean).slice(0, 4);
   const prev = prevSwing(rec.view, rec.demo, rec.id);
 
