@@ -1,0 +1,19 @@
+# Netlify deploys Pureline on every push to main.
+# The build copies only what the phone needs into dist/ (no server or test
+# files) and stamps a build id so installed phones pick up the new version.
+[build]
+  publish = "dist"
+  command = """
+    BUILD="$(date -u +%Y%m%d.%H%M)-$(echo ${COMMIT_REF:-local} | cut -c1-7)"
+    rm -rf dist && mkdir dist
+    cp -r index.html manifest.json sw.js css icons js dist/
+    rm -f dist/js/package.json
+    sed -i "s/__BUILD__/$BUILD/g" dist/sw.js
+    echo "Build $BUILD"
+  """
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"

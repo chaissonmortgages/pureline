@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#060d0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pureline">
+<title>Pureline Golf</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/greenkeeper.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-swing" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 15.5 15.5 8M15.5 8v4.5M15.5 8H11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drills" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M8 17h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2.5" y="6" width="14" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16.5 10.5 5-3v9l-5-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V3.5M6 4h11l-2.5 4L17 12H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 21.5c-4 0-7-2.7-7-6.6 0-3.5 2.5-5.4 3.6-8.4.4 2 1.6 3 2.6 3.4C11 6.3 13 3.6 15 2.5c-.3 3 1.3 4.6 2.7 6.4 1.2 1.6 2.3 3.4 2.3 6 0 3.9-3.6 6.6-8 6.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 48 48"><path d="M8 38C14 24 26 12 41 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="8" r="4.5" fill="currentColor"/><path d="M8 38h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="shell">
+
+  <!-- ===================== ONBOARDING ===================== -->
+  <section id="view-onboard" class="view onboard">
+    <div class="ob-progress"><div class="ob-progress-fill" id="ob-progress"></div></div>
+    <div id="ob-steps"></div>
+    <div class="ob-nav">
+      <button class="ghost-btn" id="ob-back">Back</button>
+      <button class="primary-btn" id="ob-next">Continue</button>
+    </div>
+  </section>
+
+  <!-- ===================== HOME ===================== -->
+  <section id="view-home" class="view">
+    <header class="top-bar">
+      <div class="logo"><svg><use href="#i-logo"/></svg><span>Pureline</span></div>
+      <button class="level-chip" id="home-level" aria-label="Your level">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="lc-bg"/><circle cx="18" cy="18" r="15" class="lc-fg" id="home-level-ring"/></svg>
+        <span id="home-level-num">1</span>
+      </button>
+    </header>
+    <p class="greet" id="home-greet">Good morning</p>
+    <div id="home-hero"></div>
+    <div class="quick-row">
+      <button class="quick-tile" data-go="analyze"><svg><use href="#i-camera"/></svg><span>Film swing</span></button>
+      <button class="quick-tile" data-go="putting"><svg><use href="#i-target"/></svg><span>Putting</span></button>
+      <button class="quick-tile" data-go="workout"><svg><use href="#i-bolt"/></svg><span>Workout</span></button>
+    </div>
+    <div id="home-today"></div>
+    <div id="home-focus"></div>
+    <div id="home-recent"></div>
+  </section>
+
+  <!-- ===================== ANALYZE (capture) ===================== -->
+  <section id="view-analyze" class="view">
+    <header class="page-head">
+      <h1>Swing Review</h1>
+      <p>AI breaks down your swing frame by frame</p>
+    </header>
+
+    <div class="seg" id="view-seg">
+      <button class="seg-btn active" data-view="dtl">Down the line</button>
+      <button class="seg-btn" data-view="face">Face on</button>
+    </div>
+
+    <div class="cam-guide" id="cam-guide"></div>
+
+    <div class="capture-actions">
+      <label class="primary-btn capture-btn">
+        <svg><use href="#i-camera"/></svg> Record swing
+        <input type="file" accept="video/*" capture="environment" id="file-record" hidden>
+      </label>
+      <label class="ghost-btn full capture-btn">
+        <svg><use href="#i-upload"/></svg> Upload from library
+        <input type="file" accept="video/*" id="file-upload" hidden>
+      </label>
+      <button class="text-btn" id="btn-demo">No video handy? Try a sample swing</button>
+    </div>
+
+    <div id="analyze-history"></div>
+  </section>
+
+  <!-- ===================== PROCESSING ===================== -->
+  <section id="view-processing" class="view processing">
+    <div class="proc-orb">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="po-bg"/><circle cx="60" cy="60" r="52" class="po-fg" id="proc-ring"/></svg>
+      <div class="proc-pct" id="proc-pct">0%</div>
+    </div>
+    <h2 id="proc-title">Reading your swing</h2>
+    <ul class="proc-steps" id="proc-steps">
+      <li data-step="model">Loading AI body tracking</li>
+      <li data-step="track">Tracking 33 body points</li>
+      <li data-step="phases">Finding address, top and impact</li>
+      <li data-step="coach">Coach is writing your review</li>
+    </ul>
+    <p class="proc-note">Your video stays on your phone. Only numbers go to the coach.</p>
+    <video id="proc-video" playsinline muted class="hidden-video"></video>
+  </section>
+
+  <!-- ===================== REVIEW ===================== -->
+  <section id="view-review" class="view review">
+    <header class="sub-top">
+      <button class="icon-btn" id="review-back" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div class="sub-title"><span id="review-date">Swing review</span><small id="review-view">Down the line</small></div>
+      <div class="ai-pill" id="review-source"><svg><use href="#i-spark"/></svg>AI</div>
+    </header>
+
+    <div class="stage" id="stage">
+      <video id="review-video" playsinline muted></video>
+      <canvas id="review-canvas"></canvas>
+      <div class="stage-phase" id="stage-phase">Address</div>
+      <button class="stage-play" id="stage-play"><svg><use href="#i-play"/></svg></button>
+      <div class="stage-hint" id="stage-hint"></div>
+      <div class="stage-zoom" id="stage-zoom">
+        <button data-zoom="in" aria-label="Zoom in">+</button>
+        <button data-zoom="out" aria-label="Zoom out">&minus;</button>
+        <button data-zoom="fit" id="zoom-fit" aria-label="Frame the golfer or show the whole video"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="scrub">
+      <input type="range" id="scrub" min="0" max="100" value="0" step="1">
+      <div class="phase-chips" id="phase-chips"></div>
+      <div class="ctl-row">
+        <div class="speed-seg" id="speed-seg">
+          <button data-rate="0.25">¼×</button><button data-rate="0.5" class="active">½×</button><button data-rate="1">1×</button>
+        </div>
+        <div class="toggles" id="overlay-toggles">
+          <button data-ov="lines" class="active">Lines</button>
+          <button data-ov="skeleton" class="active">Body</button>
+          <button data-ov="path" class="active">Path</button>
+          <button data-ov="angles" class="active">Angles</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="review-body"></div>
+  </section>
+
+  <!-- ===================== DRILLS ===================== -->
+  <section id="view-drills" class="view">
+    <header class="page-head">
+      <h1>Train</h1>
+      <p id="train-sub">Feel it at home. Groove it at the range.</p>
+    </header>
+    <div class="seg" id="train-seg">
+      <button class="seg-btn active" data-train="drills">Drills</button>
+      <button class="seg-btn" data-train="fitness">Fitness</button>
+      <button class="seg-btn" data-train="putting">Putting</button>
+    </div>
+    <div class="seg slim" id="where-seg">
+      <button class="seg-btn active" data-where="all">All</button>
+      <button class="seg-btn" data-where="home">Home</button>
+      <button class="seg-btn" data-where="practice">Practice</button>
+    </div>
+    <div class="chip-scroll" id="cat-chips"></div>
+    <div id="drills-body"></div>
+    <div id="fitness-body"></div>
+  </section>
+
+  <!-- ===================== PLAN ===================== -->
+  <section id="view-plan" class="view">
+    <header class="page-head">
+      <h1>Practice Plan</h1>
+      <p id="plan-sub">Built from your swing and goals</p>
+    </header>
+    <div class="week-strip" id="week-strip"></div>
+    <div id="plan-body"></div>
+  </section>
+
+  <!-- ===================== PROFILE ===================== -->
+  <section id="view-profile" class="view">
+    <header class="page-head"><h1>Profile</h1></header>
+    <div id="profile-body"></div>
+  </section>
+
+  <!-- ===================== TAB BAR ===================== -->
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="home" class="active"><svg><use href="#i-home"/></svg><span>Home</span></button>
+    <button data-tab="analyze"><svg><use href="#i-swing"/></svg><span>Swing</span></button>
+    <button data-tab="drills"><svg><use href="#i-drills"/></svg><span>Train</span></button>
+    <button data-tab="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
+    <button data-tab="profile"><svg><use href="#i-user"/></svg><span>Profile</span></button>
+  </nav>
+
+  <!-- ===================== SHEET (drill / workout detail) ===================== -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grab"></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ===================== PUTTING (Greenkeeper, merged) ===================== -->
+<div id="putting-root" aria-hidden="true">
+
+  <section id="screen-home" class="screen active">
+    <header class="home-header">
+      <button id="btn-gk-exit" class="icon-btn" aria-label="Back to drills">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><path d="M24 10v6M24 32v6M10 24h6M32 24h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <h1>Greenkeeper</h1>
+      </div>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V20a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.56 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H4a2 2 0 110-4h.09a1.7 1.7 0 001.56-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34H10a1.7 1.7 0 001-1.55V4a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87V10a1.7 1.7 0 001.55 1H20a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </header>
+
+    <div class="level-card" id="level-card">
+      <div class="level-ring">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" class="ring-bg"/><circle cx="32" cy="32" r="28" class="ring-fg" id="ring-fg"/></svg>
+        <span id="level-num">1</span>
+      </div>
+      <div class="level-info">
+        <div class="level-title" id="level-title">Green Rookie</div>
+        <div class="level-xp"><span id="xp-current">0</span> / <span id="xp-next">100</span> XP</div>
+      </div>
+      <button id="btn-history" class="ghost-btn">History</button>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-row">
+        <label for="putt-count">Putts this round</label>
+        <span class="setup-value" id="putt-count-label">18</span>
+      </div>
+      <input type="range" id="putt-count" min="6" max="36" step="1" value="18">
+      <div class="preset-row">
+        <button class="preset-btn" data-putts="9">9</button>
+        <button class="preset-btn active" data-putts="18">18</button>
+        <button class="preset-btn" data-putts="27">27</button>
+        <button class="preset-btn" data-putts="36">36</button>
+      </div>
+
+      <div class="setup-row" style="margin-top:18px">
+        <label>Distance mix</label>
+      </div>
+      <div class="mix-row" id="mix-row">
+        <button class="mix-btn active" data-mix="balanced">Balanced</button>
+        <button class="mix-btn" data-mix="short">Short Game</button>
+        <button class="mix-btn" data-mix="lag">Lag Focus</button>
+      </div>
+
+      <div class="adaptive-box" id="adaptive-box">
+        <div class="adaptive-locked" id="adaptive-locked">
+          Adaptive practice unlocks after <span id="adaptive-unlock-total">5</span> rounds (<span id="adaptive-progress">0</span>/<span id="adaptive-unlock-total-2">5</span> logged)
+        </div>
+        <div class="adaptive-unlocked" id="adaptive-unlocked" style="display:none">
+          <div class="toggle-item">
+            <span>Adaptive practice<br><small>Leans distance mix toward your weak spots</small></span>
+            <label class="switch"><input type="checkbox" id="toggle-adaptive"><span class="slider-toggle"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-item">
+          <span>Voice mode</span>
+          <label class="switch"><input type="checkbox" id="toggle-voice" checked><span class="slider-toggle"></span></label>
+        </div>
+        <div class="toggle-item">
+          <span>Sound</span>
+          <label class="switch"><input type="checkbox" id="toggle-sound" checked><span class="slider-toggle"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-start" class="primary-btn">Start Round</button>
+
+    <div class="last-session" id="last-session" style="display:none">
+      <div class="last-session-label">Last round</div>
+      <div class="last-session-body">
+        <span id="last-sg">+0.0</span> strokes gained · <span id="last-putts">0</span> putts · <span id="last-make">0%</span> made
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-round" class="screen">
+    <div class="round-topbar">
+      <button id="btn-quit" class="icon-btn" aria-label="Quit round">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label"><span id="station-num">1</span> / <span id="station-total">18</span></div>
+      </div>
+      <div class="mic-indicator" id="mic-indicator" title="Voice listening">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="score-strip">
+      <div class="score-item">
+        <div class="score-value" id="running-sg">+0.00</div>
+        <div class="score-label">strokes gained</div>
+      </div>
+      <div class="score-item">
+        <div class="score-value" id="streak-val">0<span class="streak-fire">🔥</span></div>
+        <div class="score-label">streak</div>
+      </div>
+      <div class="score-item">
+        <div class="score-value" id="points-val">0</div>
+        <div class="score-label">points</div>
+      </div>
+    </div>
+
+    <div class="adaptive-banner" id="round-adaptive-banner" style="display:none">Adaptive practice: leaning into your weak spots</div>
+
+    <div class="station-stage" id="station-stage">
+      <div class="category-badge" id="category-badge">Short</div>
+      <div class="distance-display" id="distance-display">
+        <span id="distance-num">6</span><span id="distance-unit" class="distance-unit">ft</span>
+      </div>
+      <div class="break-desc" id="break-desc">Straight putt</div>
+    </div>
+
+    <div class="compass-wheel-wrap round-compass" id="round-compass-wrap">
+      <svg id="compass-svg" viewBox="0 0 260 260"></svg>
+      <button id="btn-made" class="compass-made-btn">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Made</span>
+      </button>
+    </div>
+
+    <div class="voice-hint" id="voice-hint">Say "made", "tap in", or a miss direction</div>
+  </section>
+
+  <div id="result-toast" class="result-toast">
+    <div class="result-toast-inner">
+      <div class="result-icon" id="result-icon">✔</div>
+      <div class="result-sg" id="result-sg">+0.12</div>
+      <div class="result-sub" id="result-sub">strokes gained</div>
+    </div>
+  </div>
+
+  <section id="screen-summary" class="screen">
+    <div class="summary-hero">
+      <div class="summary-hero-label">Round complete</div>
+      <div class="summary-sg" id="summary-sg">+2.14</div>
+      <div class="summary-hero-sub">strokes gained</div>
+    </div>
+    <div class="xp-gain-card" id="xp-gain-card"><span id="xp-gained">+0</span> XP earned</div>
+    <div class="breakdown-grid" id="breakdown-grid"></div>
+    <div class="weak-callout" id="weak-callout" style="display:none"></div>
+    <div class="chart-card" id="miss-heatmap-card" style="display:none">
+      <div class="chart-title">Where your misses went</div>
+      <div class="compass-wheel-wrap small">
+        <svg id="summary-heatmap-svg" viewBox="0 0 260 260"></svg>
+        <div class="compass-center small"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      </div>
+    </div>
+    <div class="badges-row" id="badges-row"></div>
+    <div class="summary-actions">
+      <button id="btn-play-again" class="primary-btn">Play Again</button>
+      <button id="btn-back-home" class="ghost-btn full">Back to Greenkeeper</button>
+    </div>
+  </section>
+
+  <section id="screen-history" class="screen">
+    <header class="sub-header">
+      <button id="btn-history-back" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>History</h2>
+    </header>
+    <div class="lifetime-stats" id="lifetime-stats"></div>
+    <div class="chart-card">
+      <div class="chart-title">Strokes gained trend</div>
+      <canvas id="trend-canvas" height="120"></canvas>
+    </div>
+    <div class="chart-card" id="history-weak-card" style="display:none">
+      <div class="chart-title">Weakest category (lifetime)</div>
+      <div id="history-weak-bars" class="weak-bars"></div>
+    </div>
+    <div class="chart-card" id="history-heatmap-card" style="display:none">
+      <div class="chart-title">Lifetime miss directions</div>
+      <div class="compass-wheel-wrap small">
+        <svg id="history-heatmap-svg" viewBox="0 0 260 260"></svg>
+        <div class="compass-center small"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      </div>
+    </div>
+    <div class="session-list" id="session-list"></div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <header class="sub-header">
+      <button id="btn-settings-back" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>Putting Settings</h2>
+    </header>
+    <div class="settings-list">
+      <div class="settings-item">
+        <span>Units</span>
+        <div class="mix-row" id="units-row">
+          <button class="mix-btn active" data-units="ft">Feet</button>
+          <button class="mix-btn" data-units="m">Meters</button>
+        </div>
+      </div>
+      <button id="btn-reset-data" class="danger-btn">Reset putting data</button>
+      <p class="settings-note">Putting data is stored on this device only.</p>
+    </div>
+  </section>
+</div>
+
+<script src="js/greenkeeper.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

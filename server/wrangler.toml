@@ -1,0 +1,11 @@
+name = "pureline-coach"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Comma-separated list of origins allowed to call the coach (where the app is hosted)
+ALLOWED_ORIGIN = "https://your-app-domain.example"
+
+# Before going public: add rate limiting (Cloudflare WAF rate-limit rule on
+# /api/coach, or a KV/Durable Object counter) so the key can't be drained.
